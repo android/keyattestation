@@ -378,7 +378,11 @@ sealed class AttestationApplicationIdConstraint(
 ) : Constraint {
   companion object {
     const val LABEL = "Attestation application ID"
-    val DEFAULT_MAX_OS_VERSION = BigInteger.valueOf(35)
+    /**
+     * Default maximum OS version (any Android 15 version, in KeyMint OS_VERSION format) for
+     * [ALLOW_UNKNOWN_PACKAGE].
+     */
+    val DEFAULT_MAX_OS_VERSION: BigInteger = BigInteger.valueOf(159999)
 
     fun hasUnknownPackage(id: AttestationApplicationId?): Boolean =
       id != null && id.packages.any { it.name == "UnknownPackage" && it.version == BigInteger.ONE }
