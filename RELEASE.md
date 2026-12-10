@@ -16,3 +16,9 @@ BETA/1.0 release.
 We plan to export more parameters and accept more checks but verification is
 supported and the information for the minimum verification use case is
 returned.
+
+### v0.5
+
+Adds InsecureSkipChallengeChecker.
+
+This is another working version of the library, before any BETA/1.0 release.
