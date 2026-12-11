@@ -128,7 +128,7 @@ class KeyAttestationCertPathValidator : CertPathValidatorSpi() {
     val certPathCheckers = listOf(basicChecker, *extraCertPathCheckers.toTypedArray())
 
     certList.forEachIndexed { idx, cert ->
-      val unresolvedCritExts = cert.criticalExtensionOIDs ?: emptyList()
+      val unresolvedCritExts = cert.criticalExtensionOIDs?.toMutableSet() ?: mutableSetOf()
       if (idx == 0) certPathCheckers.forEach { it.init(false) }
       for (checker in certPathCheckers) {
         try {

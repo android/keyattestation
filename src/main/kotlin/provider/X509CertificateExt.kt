@@ -20,5 +20,5 @@ import java.security.cert.X509Certificate
 
 private const val KEY_DESCRIPTION_OID = "1.3.6.1.4.1.11129.2.1.17"
 
-internal fun X509Certificate.hasAttestationExtension() =
-  nonCriticalExtensionOIDs?.contains(KEY_DESCRIPTION_OID) ?: false
+internal fun X509Certificate.hasAttestationExtension(): Boolean =
+  getExtensionValue(KEY_DESCRIPTION_OID) != null

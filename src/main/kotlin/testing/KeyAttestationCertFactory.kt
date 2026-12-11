@@ -172,7 +172,7 @@ internal class KeyAttestationCertFactory(
       else -> X500Name("O=Unknown,CN=fff0000ddd")
     }
 
-  private val KEY_DESCRIPTION_EXT =
+  internal val KEY_DESCRIPTION_EXT =
     KeyDescription(
         attestationVersion = 1.toBigInteger(),
         attestationSecurityLevel = SecurityLevel.TRUSTED_ENVIRONMENT,

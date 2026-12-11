@@ -99,6 +99,42 @@ object CertLists {
     )
   }
 
+  /* A chain where a non-target certificate carries a critical attestation extension. */
+  val criticalAttestationExtensionOnNonTarget by lazy {
+    val attestationCert =
+      certFactory.generateAttestationCert(
+        extraExtension =
+          Extension(
+            ObjectIds.KEY_DESCRIPTION,
+            /* critical= */ true,
+            certFactory.KEY_DESCRIPTION_EXT.extnValue.octets,
+          )
+      )
+    listOf(
+      certFactory.generateLeafCert(issuer = attestationCert.subject),
+      attestationCert,
+      Certs.factoryIntermediate,
+      certFactory.root,
+    )
+  }
+
+  /* A chain where the target certificate carries a critical attestation extension. */
+  val criticalAttestationExtensionOnTarget by lazy {
+    listOf(
+      certFactory.generateLeafCert(
+        extension =
+          Extension(
+            ObjectIds.KEY_DESCRIPTION,
+            /* critical= */ true,
+            certFactory.KEY_DESCRIPTION_EXT.extnValue.octets,
+          )
+      ),
+      Certs.factoryAttestation,
+      Certs.factoryIntermediate,
+      certFactory.root,
+    )
+  }
+
   /* A valid TEE factory provisioned chain. */
   @JvmStatic
   val validFactoryProvisioned by lazy {

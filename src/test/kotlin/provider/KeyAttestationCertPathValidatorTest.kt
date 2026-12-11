@@ -286,6 +286,25 @@ class KeyAttestationCertPathValidatorTest {
   }
 
   @Test
+  fun criticalAttestationExtensionOnNonTarget_throwsCertPathValidatorException() {
+    val certPath = KeyAttestationCertPath(CertLists.criticalAttestationExtensionOnNonTarget)
+    val exception =
+      assertFailsWith<CertPathValidatorException> {
+        certPathValidator.validate(certPath, testParams)
+      }
+    assertThat(exception.reason)
+      .isEqualTo(KeyAttestationReason.CHAIN_EXTENDED_WITH_FAKE_ATTESTATION_EXTENSION)
+  }
+
+  @Test
+  fun criticalAttestationExtensionOnTarget_returnsSuccess() {
+    val certPath = KeyAttestationCertPath(CertLists.criticalAttestationExtensionOnTarget)
+    val result = certPathValidator.validate(certPath, testParams) as PKIXCertPathValidatorResult
+    assertThat(result.trustAnchor).isEqualTo(testAnchor)
+    assertThat(result.publicKey).isEqualTo(certPath.certificates.first().publicKey)
+  }
+
+  @Test
   fun certAfterLeaf_throwsCertPathValidatorException() {
     val exception =
       assertFailsWith<CertPathValidatorException> {
