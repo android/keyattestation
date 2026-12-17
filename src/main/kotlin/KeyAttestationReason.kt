@@ -16,11 +16,9 @@
 
 package com.android.keyattestation.verifier
 
-import androidx.annotation.RequiresApi
 import java.security.cert.CertPathValidatorException
 
 /** Reasons why a certificate chain could not be verified which are specific to key attestation. */
-@RequiresApi(24)
 enum class KeyAttestationReason : CertPathValidatorException.Reason {
   // Certificate chain contains a certificate after the target certificate.
   // This likely indicates that an attacker is trying to get the verifier to

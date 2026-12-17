@@ -16,7 +16,6 @@
 
 package com.android.keyattestation.verifier
 
-import androidx.annotation.RequiresApi
 import co.nstant.`in`.cbor.CborDecoder
 import co.nstant.`in`.cbor.CborEncoder
 import co.nstant.`in`.cbor.CborException
@@ -87,7 +86,6 @@ constructor(
   }
 }
 
-@RequiresApi(24)
 data class ExtensionParsingException
 @JvmOverloads
 constructor(
@@ -193,7 +191,6 @@ data class DeviceIdentity(
 }
 
 @Immutable
-@RequiresApi(24)
 data class KeyDescription(
   val attestationVersion: BigInteger,
   val attestationSecurityLevel: SecurityLevel,
@@ -311,7 +308,6 @@ enum class Origin(val value: Long) {
  * @see
  *   https://cs.android.com/android/platform/superproject/main/+/main:hardware/interfaces/security/keymint/aidl/android/hardware/security/keymint/Tag.aidl
  */
-@RequiresApi(24)
 enum class KeyMintTag(val value: Int) {
   PURPOSE(1),
   ALGORITHM(2),
@@ -379,7 +375,6 @@ enum class KeyMintTag(val value: Int) {
  *   https://source.android.com/docs/security/features/keystore/attestation#authorizationlist-fields
  */
 @Immutable
-@RequiresApi(24)
 data class AuthorizationList(
   @SuppressWarnings("Immutable") val purposes: Set<BigInteger>? = null,
   val algorithms: BigInteger? = null,
@@ -668,7 +663,6 @@ data class PatchLevel(val yearMonth: YearMonth, val version: Int? = null) {
  *   https://source.android.com/docs/security/features/keystore/attestation#attestationapplicationid-schema
  */
 @Immutable
-@RequiresApi(24)
 data class AttestationApplicationId(
   @SuppressWarnings("Immutable") val packages: Set<AttestationPackageInfo>,
   @SuppressWarnings("Immutable") val signatures: Set<ByteString>,
@@ -735,7 +729,6 @@ data class AttestationApplicationId(
  * @see
  *   https://source.android.com/docs/security/features/keystore/attestation#attestationapplicationid-schema
  */
-@RequiresApi(24)
 data class AttestationPackageInfo(val name: String, val version: BigInteger) {
   fun toAsn1() =
     buildList {
@@ -767,7 +760,6 @@ data class AttestationPackageInfo(val name: String, val version: BigInteger) {
  * @see https://source.android.com/docs/security/features/keystore/attestation#rootoftrust-fields
  */
 @Immutable
-@RequiresApi(24)
 data class RootOfTrust(
   val verifiedBootKey: ByteString,
   val deviceLocked: Boolean,
@@ -819,7 +811,6 @@ enum class VerifiedBootState(val value: Int) {
   }
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toAttestationApplicationId(
   inputLimits: InputLimits = InputLimits()
 ): AttestationApplicationId {
@@ -831,7 +822,6 @@ private fun ASN1Encodable.toAttestationApplicationId(
   return AttestationApplicationId.from(ASN1Sequence.getInstance(this.octets), inputLimits)
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toAuthorizationList(
   logFn: (String) -> Unit,
   inputLimits: InputLimits = InputLimits(),
@@ -842,7 +832,6 @@ private fun ASN1Encodable.toAuthorizationList(
   return AuthorizationList.from(this, logFn, inputLimits)
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toBoolean(logFn: (String) -> Unit = { _ -> }): Boolean {
   if (this !is ASN1Boolean) {
     throw ExtensionParsingException("Must be an ASN1Boolean, was ${this::class.simpleName}")
@@ -853,7 +842,6 @@ private fun ASN1Encodable.toBoolean(logFn: (String) -> Unit = { _ -> }): Boolean
   return this.isTrue
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toByteArray(): ByteArray {
   if (this !is ASN1OctetString) {
     throw ExtensionParsingException("Must be an ASN1OctetString, was ${this::class.simpleName}")
@@ -861,11 +849,10 @@ private fun ASN1Encodable.toByteArray(): ByteArray {
   return this.octets
 }
 
-@RequiresApi(24) private fun ASN1Encodable.toByteBuffer() = ByteBuffer.wrap(this.toByteArray())
+private fun ASN1Encodable.toByteBuffer() = ByteBuffer.wrap(this.toByteArray())
 
-@RequiresApi(24) private fun ASN1Encodable.toByteString() = ByteString.copyFrom(this.toByteArray())
+private fun ASN1Encodable.toByteString() = ByteString.copyFrom(this.toByteArray())
 
-@RequiresApi(24)
 private fun ASN1Encodable.toEnumerated(): ASN1Enumerated {
   if (this !is ASN1Enumerated) {
     throw ExtensionParsingException("Must be an ASN1Enumerated, was ${this::class.simpleName}")
@@ -873,7 +860,6 @@ private fun ASN1Encodable.toEnumerated(): ASN1Enumerated {
   return this
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toInt(): BigInteger {
   if (this !is ASN1Integer) {
     throw ExtensionParsingException("Must be an ASN1Integer, was ${this::class.simpleName}")
@@ -886,7 +872,6 @@ private fun ASN1Encodable.toPatchLevel(
   logFn: (String) -> Unit = { _ -> },
 ): PatchLevel? = PatchLevel.from(this, partitionName, logFn)
 
-@RequiresApi(24)
 private fun ASN1Encodable.toRootOfTrust(logFn: (String) -> Unit = { _ -> }): RootOfTrust {
   if (this !is ASN1Sequence) {
     throw ExtensionParsingException("Object must be an ASN1Sequence, was ${this::class.simpleName}")
@@ -894,17 +879,14 @@ private fun ASN1Encodable.toRootOfTrust(logFn: (String) -> Unit = { _ -> }): Roo
   return RootOfTrust.from(this, logFn)
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toSecurityLevel(): SecurityLevel =
   SecurityLevel.values().firstOrNull { it.value.toBigInteger() == this.toEnumerated().value }
     ?: throw IllegalStateException("unknown value: ${this.toEnumerated().value}")
 
-@RequiresApi(24)
 private fun ASN1Encodable.toOrigin(): Origin =
   Origin.values().firstOrNull { it.value.toBigInteger() == this.toInt() }
     ?: throw IllegalStateException("unknown value: ${this.toInt()}")
 
-@RequiresApi(24)
 private inline fun <reified T> ASN1Encodable.toSet(): Set<T> {
   if (this !is ASN1Set) {
     throw ExtensionParsingException("Object must be an ASN1Set, was ${this::class.simpleName}")
@@ -920,7 +902,6 @@ private inline fun <reified T> ASN1Encodable.toSet(): Set<T> {
     .toSet()
 }
 
-@RequiresApi(24)
 private fun ASN1Encodable.toStr() =
   try {
     UTF_8.newDecoder()

@@ -16,7 +16,6 @@
 
 package com.android.keyattestation.verifier.provider
 
-import androidx.annotation.RequiresApi
 import com.android.keyattestation.verifier.KeyAttestationReason
 import java.security.GeneralSecurityException
 import java.security.InvalidAlgorithmParameterException
@@ -50,7 +49,6 @@ import javax.security.auth.x500.X500Principal
  * validate these chains.
  */
 class KeyAttestationCertPathValidator : CertPathValidatorSpi() {
-  @RequiresApi(24)
   override fun engineValidate(
     certPath: CertPath?,
     params: CertPathParameters?,
@@ -80,7 +78,6 @@ class KeyAttestationCertPathValidator : CertPathValidatorSpi() {
     )
   }
 
-  @RequiresApi(24)
   private fun validate(
     certPath: KeyAttestationCertPath,
     trustAnchors: Set<TrustAnchor>,
@@ -115,7 +112,6 @@ class KeyAttestationCertPathValidator : CertPathValidatorSpi() {
     }
   }
 
-  @RequiresApi(24)
   private fun validate(
     certPath: KeyAttestationCertPath,
     anchor: TrustAnchor,
@@ -163,7 +159,6 @@ enum class Step {
   TARGET,
 }
 
-@RequiresApi(24)
 private class BasicChecker(
   anchor: TrustAnchor,
   val certPath: KeyAttestationCertPath,

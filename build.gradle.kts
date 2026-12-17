@@ -21,13 +21,9 @@ plugins {
   `maven-publish`
 }
 
-repositories {
-  mavenCentral()
-  google()
-}
+repositories { mavenCentral() }
 
 dependencies {
-  implementation("androidx.annotation:annotation:1.9.1")
   implementation("co.nstant.in:cbor:0.9")
   implementation("com.google.code.gson:gson:2.11.0")
   api("com.google.errorprone:error_prone_annotations:2.41.0")

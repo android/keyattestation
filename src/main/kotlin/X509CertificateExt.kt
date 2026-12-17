@@ -16,7 +16,6 @@
 
 package com.android.keyattestation.verifier
 
-import androidx.annotation.RequiresApi
 import java.io.InputStream
 import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
@@ -37,7 +36,6 @@ fun InputStream.asX509Certificate() =
  * @return the DER-encoded OCTET string containing the KeyDescription sequence or null if the
  *   extension is not present in the certificate.
  */
-@RequiresApi(24)
 fun X509Certificate.keyDescription(): KeyDescription? = KeyDescription.parseFrom(this)
 
 /**
