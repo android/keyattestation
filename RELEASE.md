@@ -19,6 +19,7 @@ returned.
 
 ### v0.5
 
-Adds InsecureSkipChallengeChecker.
+Adds InsecureSkipChallengeChecker and normalizes VerifiedBootState return
+values.
 
 This is another working version of the library, before any BETA/1.0 release.

@@ -127,8 +127,7 @@ information in the `VerificationResult.Success` depending on how you are using
 the attestation.
 
 If you're verifying the integrity of the device that produced the attestation,
-you should check that the `verifiedBootState` is `VerifiedBootState.VERIFIED`
-and that `deviceLocked` is `true`.
+you should check that the `verifiedBootState` is `VerifiedBootState.VERIFIED`.
 
 ## Building
 

@@ -190,6 +190,14 @@ data class DeviceIdentity(
   }
 }
 
+/**
+ * Representation of the KeyDescription sequence contained within the Key Attestation extension.
+ *
+ * Parsing of this object is mostly lenient by default. Lenient parsing means that malformed or
+ * missing fields are omitted, set to the lowest possible value, or set to the clearly intended one.
+ *
+ * @see https://source.android.com/docs/security/features/keystore/attestation#keydescription-fields
+ */
 @Immutable
 data class KeyDescription(
   val attestationVersion: BigInteger,
@@ -775,6 +783,22 @@ data class RootOfTrust(
       }
       .let { DERSequence(it.toTypedArray()) }
 
+  internal fun normalizedVerifiedBootState(logFn: (String) -> Unit = { _ -> }): VerifiedBootState {
+    return when (verifiedBootState) {
+      VerifiedBootState.VERIFIED,
+      VerifiedBootState.SELF_SIGNED -> {
+        if (!deviceLocked) {
+          logFn("Device is unlocked but verified boot state is ${verifiedBootState}")
+          VerifiedBootState.UNVERIFIED
+        } else {
+          verifiedBootState
+        }
+      }
+      VerifiedBootState.UNVERIFIED -> VerifiedBootState.UNVERIFIED
+      VerifiedBootState.FAILED -> VerifiedBootState.FAILED
+    }
+  }
+
   internal companion object {
     fun from(rootOfTrust: ASN1Sequence, logFn: (String) -> Unit = { _ -> }): RootOfTrust {
       require(rootOfTrust.size() == 3 || rootOfTrust.size() == 4)
@@ -782,7 +806,7 @@ data class RootOfTrust(
       return RootOfTrust(
         verifiedBootKey = rootOfTrust.getObjectAt(0).toByteString(),
         deviceLocked = rootOfTrust.getObjectAt(1).toBoolean(logFn),
-        VerifiedBootState.from(verifiedBootState),
+        VerifiedBootState.from(verifiedBootState, logFn),
         verifiedBootHash =
           if (rootOfTrust.size() > 3) rootOfTrust.getObjectAt(3).toByteString() else null,
       )
@@ -805,9 +829,22 @@ enum class VerifiedBootState(val value: Int) {
   fun toAsn1(): ASN1Enumerated = ASN1Enumerated(value)
 
   companion object {
-    fun from(value: ASN1Enumerated) =
-      values().firstOrNull { it.value == value.intValueExact() }
-        ?: throw IllegalArgumentException("unknown value: ${value.intValueExact()}")
+    /**
+     * Returns the [VerifiedBootState] enum for the given [ASN1Enumerated] value.
+     *
+     * @param value The [ASN1Enumerated] value to convert.
+     * @param logFn The function to call if the value is unknown.
+     * @return The [VerifiedBootState] enum for the given value, or [FAILED] if the value is
+     *   unknown.
+     */
+    fun from(value: ASN1Enumerated, logFn: (String) -> Unit = { _ -> }): VerifiedBootState {
+      var state = entries.firstOrNull { it.value.toBigInteger() == value.value }
+      if (state == null) {
+        logFn("unknown VerifiedBootState: ${value.value.toString()}")
+        state = FAILED
+      }
+      return state
+    }
   }
 }
 

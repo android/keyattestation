@@ -345,8 +345,10 @@ constructor(
       minOf(keyDescription.attestationSecurityLevel, keyDescription.keyMintSecurityLevel)
 
     val rootOfTrust = keyDescription.hardwareEnforced.rootOfTrust
-    val verifiedBootState = rootOfTrust?.verifiedBootState ?: VerifiedBootState.UNVERIFIED
     val deviceLocked = rootOfTrust?.deviceLocked ?: false
+    val verifiedBootState =
+      rootOfTrust?.normalizedVerifiedBootState { msg -> log?.logInfoMessage(msg) }
+        ?: VerifiedBootState.UNVERIFIED
 
     return VerificationResult.Success(
       pathValidationResult.publicKey,

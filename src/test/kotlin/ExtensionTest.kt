@@ -44,6 +44,7 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.readText
 import kotlin.io.path.reader
+import org.bouncycastle.asn1.ASN1Enumerated
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -275,6 +276,34 @@ class ExtensionTest {
       .isNull()
     assertThat(logHook.fakeVerifyRequestLog.infoMessages)
       .contains("Exception when parsing key_size: Must be an ASN1Integer, was DEROctetString")
+  }
+
+  @Test
+  fun rootOfTrust_normalizedVerifiedBootState_unlockedDevice_logsAndReturnsUnverified() {
+    val logHook = FakeLogHook()
+    val rootOfTrust =
+      RootOfTrust(
+        verifiedBootKey = ByteString.empty(),
+        deviceLocked = false,
+        verifiedBootState = VerifiedBootState.VERIFIED,
+      )
+    assertThat(
+        rootOfTrust.normalizedVerifiedBootState(
+          logFn = logHook.fakeVerifyRequestLog::logInfoMessage
+        )
+      )
+      .isEqualTo(VerifiedBootState.UNVERIFIED)
+    assertThat(logHook.fakeVerifyRequestLog.infoMessages)
+      .contains("Device is unlocked but verified boot state is VERIFIED")
+  }
+
+  @Test
+  fun verifiedBootState_fromAsn1_invalidValue_returnsFailedAndLogs() {
+    val logHook = FakeLogHook()
+    val badBootState = (ASN1Enumerated(4))
+    assertThat(VerifiedBootState.from(badBootState, logHook.fakeVerifyRequestLog::logInfoMessage))
+      .isEqualTo(VerifiedBootState.FAILED)
+    assertThat(logHook.fakeVerifyRequestLog.infoMessages).contains("unknown VerifiedBootState: 4")
   }
 
   @Test
