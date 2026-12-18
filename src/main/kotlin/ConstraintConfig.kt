@@ -378,7 +378,11 @@ sealed class AttestationApplicationIdConstraint(
 ) : Constraint {
   companion object {
     const val LABEL = "Attestation application ID"
-    val DEFAULT_MAX_OS_VERSION = BigInteger.valueOf(35)
+    /**
+     * Default maximum OS version (any Android 15 version, in KeyMint OS_VERSION format) for
+     * [ALLOW_UNKNOWN_PACKAGE].
+     */
+    val DEFAULT_MAX_OS_VERSION: BigInteger = BigInteger.valueOf(159999)
 
     fun hasUnknownPackage(id: AttestationApplicationId?): Boolean =
       id != null && id.packages.any { it.name == "UnknownPackage" && it.version == BigInteger.ONE }
@@ -421,8 +425,6 @@ sealed class AttestationApplicationIdConstraint(
    *
    * This is the strictest form of attestation application ID check. There is no leniency for the OS
    * version so it may fail on older devices.
-   *
-   * @param expectedId The expected value of the attestation application ID.
    */
   @Immutable
   data object STRICT :
@@ -437,14 +439,17 @@ sealed class AttestationApplicationIdConstraint(
    * This is a lenient form of attestation application ID check. It allows for older devices to pass
    * the check if they have an unknown package name.
    *
-   * @param expectedId The expected value of the attestation application ID.
-   * @param maxOsVersion The maximum OS version that the device can be on to pass the check.
+   * @param maxOsVersion The maximum OS version (in KeyMint `OS_VERSION` format, e.g., `159999` for
+   *   Android 15) that the device can be on to pass the check.
    */
   @Immutable
   data class ALLOW_UNKNOWN_PACKAGE(val maxOsVersion: BigInteger) :
     AttestationApplicationIdConstraint({ expectedId, actualId, osVersion ->
       expectedId?.isSatisfiedBy(actualId) ?: true ||
-        (osVersion != null && osVersion <= maxOsVersion && hasUnknownPackage(actualId))
+        (osVersion != null &&
+          osVersion > BigInteger.ZERO &&
+          osVersion <= maxOsVersion &&
+          hasUnknownPackage(actualId))
     })
 
   /**

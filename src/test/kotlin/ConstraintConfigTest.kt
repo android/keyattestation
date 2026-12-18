@@ -611,6 +611,75 @@ class ConstraintConfigTest {
   }
 
   @Test
+  fun attestationApplicationId_defaultConfig_allowsUnknownPackageUpToAndroid15() {
+    val defaultConstraint = ConstraintConfig().attestationApplicationId
+    val actualAppId =
+      AttestationApplicationId(packages = setOf(UNKNOWN_PACKAGE), signatures = setOf())
+
+    val kdAndroid15Max =
+      keyDescriptionWithTeeSecurityLevels.copy(
+        softwareEnforced = authorizationList.copy(attestationApplicationId = actualAppId),
+        hardwareEnforced = authorizationList.copy(osVersion = BigInteger.valueOf(159999)),
+      )
+    assertIs<Constraint.Satisfied>(defaultConstraint.check(TEST_APP_ID, kdAndroid15Max))
+
+    val kdAndroid16 =
+      keyDescriptionWithTeeSecurityLevels.copy(
+        softwareEnforced = authorizationList.copy(attestationApplicationId = actualAppId),
+        hardwareEnforced = authorizationList.copy(osVersion = BigInteger.valueOf(160000)),
+      )
+    assertIs<Constraint.Violated>(defaultConstraint.check(TEST_APP_ID, kdAndroid16))
+  }
+
+  @Test
+  fun attestationApplicationId_lenient_mismatchedAppId_withUnknownPackage_andZeroOsVersion_returnsViolated() {
+    val actualAppId =
+      AttestationApplicationId(packages = setOf(UNKNOWN_PACKAGE), signatures = setOf())
+    val kd =
+      keyDescriptionWithTeeSecurityLevels.copy(
+        softwareEnforced = authorizationList.copy(attestationApplicationId = actualAppId),
+        hardwareEnforced = authorizationList.copy(osVersion = BigInteger.ZERO),
+      )
+
+    assertIs<Constraint.Violated>(
+      AttestationApplicationIdConstraint.ALLOW_UNKNOWN_PACKAGE(MAX_OS_VERSION)
+        .check(TEST_APP_ID, kd)
+    )
+  }
+
+  @Test
+  fun attestationApplicationId_lenient_mismatchedAppId_withUnknownPackage_andNegativeOsVersion_returnsViolated() {
+    val actualAppId =
+      AttestationApplicationId(packages = setOf(UNKNOWN_PACKAGE), signatures = setOf())
+    val kd =
+      keyDescriptionWithTeeSecurityLevels.copy(
+        softwareEnforced = authorizationList.copy(attestationApplicationId = actualAppId),
+        hardwareEnforced = authorizationList.copy(osVersion = BigInteger.valueOf(-1)),
+      )
+
+    assertIs<Constraint.Violated>(
+      AttestationApplicationIdConstraint.ALLOW_UNKNOWN_PACKAGE(MAX_OS_VERSION)
+        .check(TEST_APP_ID, kd)
+    )
+  }
+
+  @Test
+  fun attestationApplicationId_lenient_mismatchedAppId_withUnknownPackage_andNullOsVersion_returnsViolated() {
+    val actualAppId =
+      AttestationApplicationId(packages = setOf(UNKNOWN_PACKAGE), signatures = setOf())
+    val kd =
+      keyDescriptionWithTeeSecurityLevels.copy(
+        softwareEnforced = authorizationList.copy(attestationApplicationId = actualAppId),
+        hardwareEnforced = authorizationList.copy(osVersion = null),
+      )
+
+    assertIs<Constraint.Violated>(
+      AttestationApplicationIdConstraint.ALLOW_UNKNOWN_PACKAGE(MAX_OS_VERSION)
+        .check(TEST_APP_ID, kd)
+    )
+  }
+
+  @Test
   fun attestationApplicationId_none_alwaysReturnsSatisfied() {
     assertIs<Constraint.Satisfied>(
       AttestationApplicationIdConstraint.NONE.check(
