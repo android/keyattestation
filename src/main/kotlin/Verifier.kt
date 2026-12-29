@@ -253,20 +253,6 @@ constructor(
         addCertPathChecker(RevocationChecker(revokedSerialsSource()))
       }
 
-    val deviceInformation =
-      if (certPath.provisioningMethod() == ProvisioningMethod.REMOTELY_PROVISIONED) {
-        try {
-          certPath
-            .attestationCert()
-            .provisioningInfo(constraintConfig.inputLimits, { msg -> log?.logInfoMessage(msg) })
-        } catch (e: Exception) {
-          log?.logInfoMessage("Failed to parse provisioning info map: ${e.message}")
-          null
-        }
-      } else {
-        null
-      }
-    deviceInformation?.let { log?.logProvisioningInfoMap(it) }
     val pathValidationResult =
       try {
         certPathValidator.validate(certPath, certPathParameters) as PKIXCertPathValidatorResult
@@ -286,6 +272,21 @@ constructor(
       }
 
     log?.logCertSigningAlgorithms(certPath.signingAlgorithms())
+
+    val deviceInformation =
+      if (certPath.provisioningMethod() == ProvisioningMethod.REMOTELY_PROVISIONED) {
+        try {
+          certPath
+            .attestationCert()
+            .provisioningInfo(constraintConfig.inputLimits, { msg -> log?.logInfoMessage(msg) })
+        } catch (e: Exception) {
+          log?.logInfoMessage("Failed to parse provisioning info map: ${e.message}")
+          null
+        }
+      } else {
+        null
+      }
+    deviceInformation?.let { log?.logProvisioningInfoMap(it) }
 
     val keyDescription =
       try {

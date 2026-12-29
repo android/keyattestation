@@ -539,6 +539,21 @@ class VerifierTest {
   }
 
   @Test
+  fun verify_pathValidationFailure_provisioningInfoNotPopulated() {
+    val untrustingVerifier =
+      Verifier({ prodAnchors }, { setOf<String>() }, { FakeCalendar.DEFAULT.now() })
+    val logHook = FakeLogHook()
+    assertIs<PathValidationFailure>(
+      untrustingVerifier.verify(
+        CertLists.validRemotelyProvisioned,
+        InsecureSkipChallengeChecker,
+        log = logHook,
+      )
+    )
+    assertThat(logHook.fakeVerifyRequestLog.provisioningInfoMap).isNull()
+  }
+
+  @Test
   fun verifyAsync_malformedPatchLevel_logsInfo(): Unit = runBlocking {
     val verifierWithTestRoot =
       Verifier(
