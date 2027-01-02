@@ -15,6 +15,7 @@
  */
 
 plugins {
+  id("com.android.application") version "8.4.0" apply false
   id("com.adarshr.test-logger") version "4.0.0"
   id("org.jetbrains.kotlin.jvm") version "2.2.0"
   `java-library`
@@ -77,6 +78,7 @@ val googleTrustAnchors by tasks.registering {
         import com.android.keyattestation.verifier.asX509Certificate
 
         import com.google.gson.Gson
+
         import java.security.cert.TrustAnchor
 
         object GoogleTrustAnchors : () -> Set<TrustAnchor> {
@@ -104,6 +106,8 @@ val generateSources by tasks.registering {
 sourceSets { main { kotlin.srcDir(generateSources) } }
 
 tasks.named("compileKotlin").configure { dependsOn("generateSources") }
+
+tasks.named("sourcesJar").configure { dependsOn("generateSources") }
 
 publishing {
   publications {
